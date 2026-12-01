@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.wolfdrache.serverapi.reports.OpenReportsGuiEvent;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
@@ -75,6 +76,7 @@ public class ReportsGui implements Listener {
 
         player.openInventory(gui);
         playerData.put(player, new Data(page, gui, slotToPlayer));
+        Bukkit.getPluginManager().callEvent(new OpenReportsGuiEvent(player, gui));
         return gui;
     }
 
