@@ -46,11 +46,11 @@ public class ReportsGui implements Listener {
         instance = this;
     }
 
-    public static void open(Player player) {
-        instance.open(player, 0);
+    public static Inventory open(Player player) {
+        return instance.open(player, 0);
     }
 
-    private void open(Player player, int page) {
+    private Inventory open(Player player, int page) {
         Map<OfflinePlayer, PlayerReports> reports = reportManager.getAllReports();
         List<PlayerReports> playerReportsList = new ArrayList<>(reports.values());
         playerReportsList.sort((a, b) -> b.receivedReportsOpen.size() - a.receivedReportsOpen.size());
@@ -75,6 +75,7 @@ public class ReportsGui implements Listener {
 
         player.openInventory(gui);
         playerData.put(player, new Data(page, gui, slotToPlayer));
+        return gui;
     }
 
     @EventHandler 

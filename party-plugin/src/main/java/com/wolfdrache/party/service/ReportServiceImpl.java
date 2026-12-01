@@ -6,6 +6,7 @@ import com.wolfdrache.party.general.MessageHelper;
 import com.wolfdrache.party.reports.ReportManager;
 import com.wolfdrache.party.reports.ui.ReportsGui;
 import com.wolfdrache.serverapi.reports.ReportService;
+import org.bukkit.inventory.Inventory;
 
 public class ReportServiceImpl implements ReportService {
     private final ReportManager reportManager;
@@ -30,11 +31,11 @@ public class ReportServiceImpl implements ReportService {
     }
 
     @Override 
-    public void openReports(Player player) {
+    public Inventory openReports(Player player) {
         if (!player.hasPermission("reports.manage")) {
             MessageHelper.sendMessage(player, MessageHelper.Type.REPORT, "§cDu kannst keine Reports verwalten.");
-            return;
+            return null;
         }
-        ReportsGui.open(player);
+        return ReportsGui.open(player);
     }
 }
