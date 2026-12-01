@@ -6,7 +6,7 @@ import org.bukkit.inventory.ItemStack;
 public class NavItems {
     public static ItemStack nextArrow = ItemHelper.createNextArrow(true);
     public static ItemStack previousArrow = ItemHelper.createNextArrow(false);
-    public static ItemStack returnItem = ItemHelper.createNavItem("§cZurück", Material.BARRIER);
+    public static ItemStack returnItem = ItemHelper.createNavItem("§cZurück", Material.SPECTRAL_ARROW);
     public static ItemStack innocentReportItem = ItemHelper.createNavItem("§aInkorrekt", Material.LIME_DYE);
     public static ItemStack warningReportItem = ItemHelper.createNavItem("§eWarnung", Material.YELLOW_DYE);
     public static ItemStack muteReportItem = ItemHelper.createNavItem("§6Mute", Material.ORANGE_DYE);
