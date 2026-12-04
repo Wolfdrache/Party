@@ -67,30 +67,23 @@ public class ReportManagerGui implements Listener {
         if (clickedItem == null || clickedItem.getType() == Material.AIR) return;
         if (clickedItem.equals(NavItems.returnItem)) {
             PlayerReportsGui.open(player, data.report.reportedPlayer);
-            return;
         } else if (clickedItem.equals(NavItems.deleteReportItem)) {
             reportManager.deleteReport(data.report);
             PlayerReportsGui.open(player, data.report.reportedPlayer);
-            return;
         } else if (clickedItem.equals(NavItems.innocentReportItem)) {
             reportManager.closeReport(data.report, player, "Inkorrekt");
             PlayerReportsGui.open(player, data.report.reportedPlayer);
-            return;
         } else if (clickedItem.equals(NavItems.warningReportItem)) {
             reportManager.closeReport(data.report, player, "Warnung");
             PlayerReportsGui.open(player, data.report.reportedPlayer);
-            return;
         } else if (clickedItem.equals(NavItems.muteReportItem)) {
             reportManager.closeReport(data.report, player, "Mute");
             PlayerReportsGui.open(player, data.report.reportedPlayer);
-            return;
         } else if (clickedItem.equals(NavItems.bannReportItem)) {
             reportManager.closeReport(data.report, player, "Bann");
             PlayerReportsGui.open(player, data.report.reportedPlayer);
-            return;
         } else if (clickedItem.equals(NavItems.customReportItem)) {
             MessageHelper.sendMessage(player, MessageHelper.Type.REPORT, "§cNoch nicht implementiert");
-            return;
         }
     }
 

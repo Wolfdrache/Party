@@ -26,8 +26,8 @@ public class GameCommands implements TabExecutor {
             sender.sendMessage("You must be a player to use this command.");
             return true;
         }
-        Plugin plugin = null;
-        TabExecutor executor = null;
+        Plugin plugin;
+        TabExecutor executor;
         if (args.length == 0) {
             if (gameCommandType.requiresPlugin) {
                 MessageHelper.sendMessage(player, MessageHelper.Type.SYSTEM, "You must provide a subcommand.");

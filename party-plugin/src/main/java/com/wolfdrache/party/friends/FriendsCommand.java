@@ -26,7 +26,7 @@ public class FriendsCommand implements TabExecutor {
         }
 
         String subCommand = args.length > 0 ? args[0] : "";
-        if (!subCommands.stream().anyMatch(sub -> sub.equalsIgnoreCase(subCommand))) {
+        if (subCommands.stream().noneMatch(sub -> sub.equalsIgnoreCase(subCommand))) {
             player.sendMessage("Invalid subcommand.");
             return true;
         }

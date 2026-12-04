@@ -1,8 +1,8 @@
 name: Party
 version: ${project.version}
 main: com.wolfdrache.party.Party
-api-version: 1.19
-description: A party and friends plugin for Minecraft 1.19.3
+api-version: 26.3
+description: A party and friends plugin for Minecraft 26.3 Paper
 author: Wolfdrache
 
 commands:

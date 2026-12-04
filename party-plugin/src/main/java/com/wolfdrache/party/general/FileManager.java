@@ -58,11 +58,11 @@ public class FileManager {
         YamlConfiguration config = YamlConfiguration.loadConfiguration(friendsFile);
         UUID uuid = player.getUniqueId();
 
-        boolean unlimitedPermission = config.getBoolean(uuid.toString() + ".unlimitedPermission", false);
-        List<Map<?, ?>> friendsData = config.getMapList(uuid.toString() + ".friends");
-        List<Map<?, ?>> requestsData = config.getMapList(uuid.toString() + ".requests");
-        List<Map<?, ?>> sentData = config.getMapList(uuid.toString() + ".sent");
-        List<String> newFriendRequestsStrings = config.getStringList(uuid.toString() + ".newFriendRequests");
+        boolean unlimitedPermission = config.getBoolean(uuid + ".unlimitedPermission", false);
+        List<Map<?, ?>> friendsData = config.getMapList(uuid + ".friends");
+        List<Map<?, ?>> requestsData = config.getMapList(uuid + ".requests");
+        List<Map<?, ?>> sentData = config.getMapList(uuid + ".sent");
+        List<String> newFriendRequestsStrings = config.getStringList(uuid + ".newFriendRequests");
 
         Set<FriendData> friends = friendsData.stream()
             .map(map -> new FriendData(
@@ -106,12 +106,12 @@ public class FileManager {
         
         List<String> newFriendRequestsStrings = playerFriends.newFriendRequests.stream().map(p -> p.getUniqueId().toString()).collect(Collectors.toList());
 
-        config.set(uuid.toString() + ".name", player.getName());
-        config.set(uuid.toString() + ".unlimitedPermission", playerFriends.unlimitedPermission);
-        config.set(uuid.toString() + ".friends", friendsStrings);
-        config.set(uuid.toString() + ".requests", requestsStrings);
-        config.set(uuid.toString() + ".sent", sentStrings);
-        config.set(uuid.toString() + ".newFriendRequests", newFriendRequestsStrings);
+        config.set(uuid + ".name", player.getName());
+        config.set(uuid + ".unlimitedPermission", playerFriends.unlimitedPermission);
+        config.set(uuid + ".friends", friendsStrings);
+        config.set(uuid + ".requests", requestsStrings);
+        config.set(uuid + ".sent", sentStrings);
+        config.set(uuid + ".newFriendRequests", newFriendRequestsStrings);
 
         try {
             config.save(friendsFile);
@@ -314,6 +314,7 @@ public class FileManager {
                 OfflinePlayer player = Bukkit.getOfflinePlayer(UUID.fromString(key));
                 ConfigurationSection playerSection = config.getConfigurationSection(key);
                 Set<Integer> completed = new HashSet<>();
+                assert playerSection != null;
                 List<String> completedIds = playerSection.getStringList("completedIds");
                 for (String completedId : completedIds) {
                     try {
@@ -372,13 +373,13 @@ public class FileManager {
 
     public int getSpentCoins(OfflinePlayer player) {
         YamlConfiguration config = YamlConfiguration.loadConfiguration(configurationFile);
-        return config.getInt(player.getUniqueId().toString() + ".coins.spent", 0);
+        return config.getInt(player.getUniqueId() + ".coins.spent", 0);
     }
 
     public void setSpentCoins(OfflinePlayer player, int amount) {
         YamlConfiguration config = YamlConfiguration.loadConfiguration(configurationFile);
-        config.set(player.getUniqueId().toString() + ".name", player.getName());
-        config.set(player.getUniqueId().toString() + ".coins.spent", amount);
+        config.set(player.getUniqueId() + ".name", player.getName());
+        config.set(player.getUniqueId() + ".coins.spent", amount);
         try {
             config.save(configurationFile);
         } catch (Exception e) {

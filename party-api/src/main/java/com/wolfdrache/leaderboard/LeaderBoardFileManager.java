@@ -8,6 +8,7 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.enchantments.Enchantment;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.util.EulerAngle;
@@ -80,7 +81,7 @@ class LeaderBoardFileManager {
         }
         ItemStack itemStack = new ItemStack(material);
         if (enchanted) {
-            itemStack.addUnsafeEnchantment(org.bukkit.enchantments.Enchantment.DURABILITY, 1); // Example enchantment, adjust as needed
+            itemStack.addUnsafeEnchantment(Enchantment.UNBREAKING, 1); // Example enchantment, adjust as needed
         }
         return itemStack;
     }

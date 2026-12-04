@@ -37,8 +37,8 @@ public class ReportManager {
         for (ReportModel report : reports) {
             OfflinePlayer reportedPlayer = report.reportedPlayer;
             OfflinePlayer reporter = report.reporter;
-            playerReports.computeIfAbsent(reportedPlayer, k -> new PlayerReports(reportedPlayer));
-            playerReports.computeIfAbsent(reporter, k -> new PlayerReports(reporter));
+            playerReports.computeIfAbsent(reportedPlayer, _ -> new PlayerReports(reportedPlayer));
+            playerReports.computeIfAbsent(reporter, _ -> new PlayerReports(reporter));
             if (report.operator == null) {
                 playerReports.get(reportedPlayer).receivedReportsOpen.add(report);
             } else {
@@ -83,8 +83,8 @@ public class ReportManager {
         reports.add(report);
         updateReport(report);
 
-        playerReports.computeIfAbsent(reported, k -> new PlayerReports(reported));
-        playerReports.computeIfAbsent(reporter, k -> new PlayerReports(reporter));
+        playerReports.computeIfAbsent(reported, _ -> new PlayerReports(reported));
+        playerReports.computeIfAbsent(reporter, _ -> new PlayerReports(reporter));
         playerReports.get(reported).receivedReportsOpen.add(report);
         playerReports.get(reporter).madeReports.add(report);
 
@@ -154,6 +154,7 @@ public class ReportManager {
         OfflinePlayer reporter = report.reporter;
         if (reporter.isOnline()) {
             Player reporterPlayer = Bukkit.getPlayer(reporter.getUniqueId());
+            assert reporterPlayer != null;
             MessageHelper.sendMessage(reporterPlayer, MessageHelper.Type.REPORT, "§8Dein Report an §c" + Helper.getPlayerRankName(report.reportedPlayer) + "§8 wurde bearbeitet.");
         }
         OfflinePlayer reported = report.reportedPlayer;

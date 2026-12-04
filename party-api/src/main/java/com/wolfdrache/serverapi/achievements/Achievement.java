@@ -2,6 +2,7 @@ package com.wolfdrache.serverapi.achievements;
 
 import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -9,10 +10,8 @@ import java.util.Map;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
-import javax.annotation.Nullable;
-
 public class Achievement {
-    public static interface IAchievementType{
+    public interface IAchievementType{
         String getName();
         @Nullable Function<OfflinePlayer, Integer> getSyncFunction();
     }

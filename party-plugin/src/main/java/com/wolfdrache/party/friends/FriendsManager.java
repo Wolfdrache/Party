@@ -75,11 +75,10 @@ public class FriendsManager {
 
     public List<Player> getOnlineFriends(OfflinePlayer player) {
         List<FriendData> friends = getFriends(player);
-        List<Player> onlineFriends = friends.stream()
+        return friends.stream()
             .filter(fd -> fd.friend.isOnline())
             .map(fd -> Bukkit.getPlayer(fd.friend.getUniqueId()))
             .toList();
-        return onlineFriends;
     }
 
     public void addFriend(Player player, OfflinePlayer target) {
@@ -226,8 +225,7 @@ public class FriendsManager {
 
     public List<OfflinePlayer> getNewFriendRequests(Player player) {
         PlayerFriends playerFriends = getPlayerFriends(player);
-        List<OfflinePlayer> newFriendRequests = new ArrayList<>(playerFriends.newFriendRequests);
-        return newFriendRequests;
+        return new ArrayList<>(playerFriends.newFriendRequests);
     }
 
     public void fireFriendsUpdate(Player player, OfflinePlayer target, FriendsUpdateEvent.FriendsUpdateType updateType) {

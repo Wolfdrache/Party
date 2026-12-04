@@ -77,7 +77,7 @@ public class RoundManager {
         return true;
     }
 
-    public boolean registerPlayerToRound(Player player, IRound round, Plugin plugin) {
+    public boolean registerPlayerToRound(Player player, IRound round) {
         RoundData roundData = roundDataMap.get(round);
         if (roundData == null) {
             return false;

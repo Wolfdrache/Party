@@ -29,8 +29,8 @@ public class PartyCommand implements TabExecutor {
             return true;
         }
 
-        String subCommand = args.length > 0 ? args[0] : "";
-        if (!subCommands.stream().anyMatch(sub -> sub.equalsIgnoreCase(subCommand))) {
+        String subCommand = args[0];
+        if (subCommands.stream().noneMatch(sub -> sub.equalsIgnoreCase(subCommand))) {
             player.sendMessage("Invalid subcommand.");
             return true;
         }
@@ -108,17 +108,17 @@ public class PartyCommand implements TabExecutor {
             String subCommand = args[0];
             if ("invite".equalsIgnoreCase(subCommand)) {
                 return Bukkit.getOnlinePlayers().stream()
-                    .map(player -> player.getName())
+                    .map(Player::getName)
                     .filter(name -> name.startsWith(args[1]))
                     .toList();
             } else if ("kick".equalsIgnoreCase(subCommand)) {
                 return partyManager.getPartyMembers((Player) sender).stream()
-                    .map(player -> player.getName())
+                    .map(Player::getName)
                     .filter(name -> name.startsWith(args[1]))
                     .toList();
             } else if ("accept".equalsIgnoreCase(subCommand) || "decline".equalsIgnoreCase(subCommand)) {
                 return partyManager.getPendingInvites((Player) sender).stream()
-                    .map(player -> player.getName())
+                    .map(Player::getName)
                     .filter(name -> name.startsWith(args[1]))
                     .toList();
             }

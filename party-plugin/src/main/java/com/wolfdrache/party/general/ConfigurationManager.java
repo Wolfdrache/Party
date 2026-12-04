@@ -79,7 +79,6 @@ public class ConfigurationManager {
             case PARTY -> rotatePartyInviteStatus(player, forward);
             case FRIEND -> rotateFriendRequestStatus(player, forward);
             case FRIEND_ONLINE_STATUS -> rotateFriendOnlineStatus(player, forward);
-            default -> throw new IllegalArgumentException("Unknown ConfigurationKey: " + key);
         };
     }
 }

@@ -58,7 +58,7 @@ public class RoundServiceImpl implements RoundService {
     @Override
     public boolean registerPlayerToRound(Player player, IRound round, Plugin plugin) {
         gameService.joinPlugin(player, plugin);
-        return roundManager.registerPlayerToRound(player, round, plugin);
+        return roundManager.registerPlayerToRound(player, round);
     }
 
     @Override

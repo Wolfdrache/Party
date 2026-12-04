@@ -69,7 +69,7 @@ public class PartyManager {
         MessageHelper.sendPartyInviteMessage(player, invitedPlayer);
         partyData.invited.add(invitedPlayer);
         
-        pendingInvites.computeIfAbsent(invitedPlayer, k -> new HashSet<>()).add(player);
+        pendingInvites.computeIfAbsent(invitedPlayer, _ -> new HashSet<>()).add(player);
         for (Player member : getPartyMembers(player)) {
             MessageHelper.sendMessage(member, MessageHelper.Type.PARTY, "§aEinladung an " + Helper.getPlayerRankName(invitedPlayer) + " gesendet.");
             firePartyUpdate(member, invitedPlayer, PartyUpdateEvent.PartyUpdateType.PARTY_INVITE_SENT);
@@ -111,15 +111,15 @@ public class PartyManager {
             Player newLeader = null;
             Player oldLeader = partyData.leader;
             if (!partyData.members.isEmpty()) {
-                newLeader = partyData.members.get(0);
-                partyData.members.remove(0);
+                newLeader = partyData.members.getFirst();
+                partyData.members.removeFirst();
                 for (Player member : getPartyMembers(player)) {
                     MessageHelper.sendMessage(member, MessageHelper.Type.PARTY, Helper.getPlayerRankName(newLeader) + "§a ist nun der Party-Leader.");
                 }
                 partyData.leader = newLeader;
             }
             for (Player invited : partyData.invited) {
-                Set<Player> invites = pendingInvites.getOrDefault(invited, Set.of());
+                Set<Player> invites = pendingInvites.getOrDefault(invited, new HashSet<>());
                 invites.remove(oldLeader);
                 if (newLeader != null) {
                     invites.add(newLeader);
@@ -152,7 +152,7 @@ public class PartyManager {
                 firePartyUpdate(member, null, PartyUpdateEvent.PartyUpdateType.PARTY_DISBANDED);
             }
             for (Player invited : new ArrayList<>(partyData.invited)) {
-                Set<Player> invites = pendingInvites.getOrDefault(invited, Set.of());
+                Set<Player> invites = pendingInvites.getOrDefault(invited, new HashSet<>());
                 invites.remove(player);
                 if (invites.isEmpty()) {
                     pendingInvites.remove(invited);
@@ -174,7 +174,7 @@ public class PartyManager {
         partyData.members.add(player);
         partyDataMap.put(player, partyData);
         partyData.invited.remove(player);
-        pendingInvites.getOrDefault(player, Set.of()).remove(invitingPlayer);
+        pendingInvites.getOrDefault(player, new HashSet<>()).remove(invitingPlayer);
         if (pendingInvites.getOrDefault(player, Set.of()).isEmpty()) {
             pendingInvites.remove(player);
         }
@@ -221,7 +221,7 @@ public class PartyManager {
             return;
         }
         partyData.invited.remove(player);
-        pendingInvites.getOrDefault(player, Set.of()).remove(invitingPlayer);
+        pendingInvites.getOrDefault(player, new HashSet<>()).remove(invitingPlayer);
         if (pendingInvites.getOrDefault(player, Set.of()).isEmpty()) {
             pendingInvites.remove(player);
         }
@@ -246,6 +246,6 @@ public class PartyManager {
     public boolean areInSameParty(Player player, Player target) {
         PartyData playerParty = partyDataMap.get(player);
         PartyData targetParty = partyDataMap.get(target);
-        return playerParty != null && targetParty != null && playerParty == targetParty;
+        return targetParty != null && playerParty == targetParty;
     }
 }

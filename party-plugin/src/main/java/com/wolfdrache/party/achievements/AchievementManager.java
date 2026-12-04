@@ -29,9 +29,9 @@ public class AchievementManager {
 
     public boolean registerAchievement(AchievementCategory category, Achievement achievement) {
         if (category.hasAchievement(achievement.getId())) return false;
-        Map<IAchievementType, List<Achievement>> categoryMap = achievements.computeIfAbsent(category, k -> new HashMap<>());
+        Map<IAchievementType, List<Achievement>> categoryMap = achievements.computeIfAbsent(category, _ -> new HashMap<>());
         for (IAchievementType type : achievement.getTypes()) {
-            List<Achievement> typeList = categoryMap.computeIfAbsent(type, k -> new ArrayList<>());
+            List<Achievement> typeList = categoryMap.computeIfAbsent(type, _ -> new ArrayList<>());
             typeList.add(achievement);
         }
         category.addAchievement(achievement);
