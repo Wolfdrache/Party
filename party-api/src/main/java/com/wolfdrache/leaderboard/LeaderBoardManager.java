@@ -10,6 +10,7 @@ import java.util.function.Function;
 import com.wolfdrache.helper.Helper;
 import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
+import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.ArmorStand;
@@ -94,12 +95,20 @@ public class LeaderBoardManager {
 
     private void updateArmorstand(ArmorstandLB armorstandLB, int rank, Plugin plugin) {
         if (leaderboard.size() < rank) return;
-        if (armorstandLB == null) return;
+        if (armorstandLB == null || armorstandLB.location == null || armorstandLB.location.getWorld() == null) return;
         Chunk chunk = armorstandLB.location.getChunk();
         if (!chunk.isLoaded()) chunk.load();
-        if (armorstandLB.armorStand != null) {armorstandLB.armorStand.remove();}
-        if (armorstandLB.statisticArmorStand != null) {armorstandLB.statisticArmorStand.remove();}
-        armorstandLB.summon(plugin);
+
+        boolean hasMainStand = armorstandLB.armorStand != null && armorstandLB.armorStand.isValid() && !armorstandLB.armorStand.isDead();
+        boolean hasStatisticStand = armorstandLB.statisticArmorStand != null && armorstandLB.statisticArmorStand.isValid() && !armorstandLB.statisticArmorStand.isDead();
+        if (!hasMainStand || !hasStatisticStand) {
+            removeTaggedArmorstandsAtConfiguredLocations(armorstandLB, plugin);
+            armorstandLB.summon(plugin);
+            hasMainStand = armorstandLB.armorStand != null && armorstandLB.armorStand.isValid() && !armorstandLB.armorStand.isDead();
+            hasStatisticStand = armorstandLB.statisticArmorStand != null && armorstandLB.statisticArmorStand.isValid() && !armorstandLB.statisticArmorStand.isDead();
+        }
+        if (!hasMainStand || !hasStatisticStand) return;
+
         OfflinePlayer topPlayer = Bukkit.getOfflinePlayer(leaderboard.get(rank - 1));
         ItemStack playerHead = createPlayerHead(topPlayer);
         int points = playerStatsProvider.apply(topPlayer).getPoints();
@@ -108,6 +117,19 @@ public class LeaderBoardManager {
         equipment.setHelmet(playerHead);
         String pointsStatistics = playerStatsProvider.apply(topPlayer).getPointsStatistics();
         armorstandLB.statisticArmorStand.customName(Helper.createComponent("§e" + pointsStatistics));
+    }
+
+    private void removeTaggedArmorstandsAtConfiguredLocations(ArmorstandLB armorstandLB, Plugin plugin) {
+        if (armorstandLB == null || armorstandLB.location == null || armorstandLB.location.getWorld() == null) return;
+        Location baseLocation = armorstandLB.location;
+        Location statisticLocation = baseLocation.clone().add(0, armorstandLB.small ? 1.25 : 2.25, 0);
+        for (ArmorStand armorStand : baseLocation.getWorld().getEntitiesByClass(ArmorStand.class)) {
+            if (!ArmorstandLB.isLeaderboardArmorstand(armorStand, plugin)) continue;
+            Location armorStandLocation = armorStand.getLocation();
+            if (armorStandLocation.distanceSquared(baseLocation) <= 0.04 || armorStandLocation.distanceSquared(statisticLocation) <= 0.04) {
+                armorStand.remove();
+            }
+        }
     }
 
     private ItemStack createPlayerHead(OfflinePlayer player) {
