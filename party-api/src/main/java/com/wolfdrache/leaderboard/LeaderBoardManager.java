@@ -95,9 +95,11 @@ public class LeaderBoardManager {
     private void updateArmorstand(ArmorstandLB armorstandLB, int rank, Plugin plugin) {
         if (leaderboard.size() < rank) return;
         if (armorstandLB == null) return;
-        if (armorstandLB.armorStand == null || armorstandLB.armorStand.isDead()) {
-            armorstandLB.summon(plugin);
-        }
+        Chunk chunk = armorstandLB.location.getChunk();
+        if (!chunk.isLoaded()) chunk.load();
+        if (armorstandLB.armorStand != null) {armorstandLB.armorStand.remove();}
+        if (armorstandLB.statisticArmorStand != null) {armorstandLB.statisticArmorStand.remove();}
+        armorstandLB.summon(plugin);
         OfflinePlayer topPlayer = Bukkit.getOfflinePlayer(leaderboard.get(rank - 1));
         ItemStack playerHead = createPlayerHead(topPlayer);
         int points = playerStatsProvider.apply(topPlayer).getPoints();
