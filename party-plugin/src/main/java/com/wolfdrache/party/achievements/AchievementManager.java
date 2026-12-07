@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.wolfdrache.helper.Helper;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
 
@@ -99,7 +100,7 @@ public class AchievementManager {
             coinManager.depositCoins(player, achievement.getReward());
             if (player instanceof Player onlinePlayer) {
                 MessageHelper.sendMessage(onlinePlayer, MessageHelper.Type.ACHIEVEMENT, "§7Du hast das Achievement§8: §e" + achievement.getName() + " §7freigeschaltet!");
-                MessageHelper.sendMessage(onlinePlayer, MessageHelper.Type.ACHIEVEMENT, "§7Du erhältst §6" + achievement.getReward() + " §7Coins!");
+                MessageHelper.sendMessage(onlinePlayer, MessageHelper.Type.ACHIEVEMENT, "§7Du erhältst §6" + Helper.formatNumber(achievement.getReward()) + " §7Coins!");
             }
     }
 

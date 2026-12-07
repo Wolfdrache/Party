@@ -99,11 +99,13 @@ public class LeaderBoardManager {
         Chunk chunk = armorstandLB.location.getChunk();
         if (!chunk.isLoaded()) chunk.load();
 
+        bindTrackedArmorstandsForRank(armorstandLB, plugin, rank);
         boolean hasMainStand = armorstandLB.armorStand != null && armorstandLB.armorStand.isValid() && !armorstandLB.armorStand.isDead();
         boolean hasStatisticStand = armorstandLB.statisticArmorStand != null && armorstandLB.statisticArmorStand.isValid() && !armorstandLB.statisticArmorStand.isDead();
         if (!hasMainStand || !hasStatisticStand) {
-            removeTaggedArmorstandsAtConfiguredLocations(armorstandLB, plugin);
-            armorstandLB.summon(plugin);
+            removeTaggedArmorstandsForRank(armorstandLB, plugin, rank);
+            armorstandLB.summon(plugin, rank);
+            bindTrackedArmorstandsForRank(armorstandLB, plugin, rank);
             hasMainStand = armorstandLB.armorStand != null && armorstandLB.armorStand.isValid() && !armorstandLB.armorStand.isDead();
             hasStatisticStand = armorstandLB.statisticArmorStand != null && armorstandLB.statisticArmorStand.isValid() && !armorstandLB.statisticArmorStand.isDead();
         }
@@ -119,14 +121,29 @@ public class LeaderBoardManager {
         armorstandLB.statisticArmorStand.customName(Helper.createComponent("§e" + pointsStatistics));
     }
 
-    private void removeTaggedArmorstandsAtConfiguredLocations(ArmorstandLB armorstandLB, Plugin plugin) {
+    private void bindTrackedArmorstandsForRank(ArmorstandLB armorstandLB, Plugin plugin, int rank) {
         if (armorstandLB == null || armorstandLB.location == null || armorstandLB.location.getWorld() == null) return;
         Location baseLocation = armorstandLB.location;
         Location statisticLocation = baseLocation.clone().add(0, armorstandLB.small ? 1.25 : 2.25, 0);
+        ArmorStand mainStand = null;
+        ArmorStand statsStand = null;
         for (ArmorStand armorStand : baseLocation.getWorld().getEntitiesByClass(ArmorStand.class)) {
-            if (!ArmorstandLB.isLeaderboardArmorstand(armorStand, plugin)) continue;
+            if (!ArmorstandLB.isLeaderboardArmorstandForRank(armorStand, plugin, rank)) continue;
             Location armorStandLocation = armorStand.getLocation();
-            if (armorStandLocation.distanceSquared(baseLocation) <= 0.04 || armorStandLocation.distanceSquared(statisticLocation) <= 0.04) {
+            if (armorStandLocation.distanceSquared(baseLocation) <= 0.25) {
+                mainStand = armorStand;
+            } else if (armorStandLocation.distanceSquared(statisticLocation) <= 0.25) {
+                statsStand = armorStand;
+            }
+        }
+        armorstandLB.armorStand = mainStand;
+        armorstandLB.statisticArmorStand = statsStand;
+    }
+
+    private void removeTaggedArmorstandsForRank(ArmorstandLB armorstandLB, Plugin plugin, int rank) {
+        if (armorstandLB == null || armorstandLB.location == null || armorstandLB.location.getWorld() == null) return;
+        for (ArmorStand armorStand : armorstandLB.location.getWorld().getEntitiesByClass(ArmorStand.class)) {
+            if (ArmorstandLB.isLeaderboardArmorstandForRank(armorStand, plugin, rank)) {
                 armorStand.remove();
             }
         }

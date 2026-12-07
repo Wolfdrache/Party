@@ -12,8 +12,10 @@ import org.bukkit.util.EulerAngle;
 class ArmorstandLB {
     static void setNamespacedKey(Plugin plugin) {
         LEADERBOARD_KEY = new NamespacedKey(plugin, "leaderboard");
+        LEADERBOARD_RANK_KEY = new NamespacedKey(plugin, "leaderboard_rank");
     }
     private static NamespacedKey LEADERBOARD_KEY;
+    private static NamespacedKey LEADERBOARD_RANK_KEY;
 
     final EulerAngle headPose;
     final EulerAngle bodyPose;
@@ -81,6 +83,40 @@ class ArmorstandLB {
         statisticArmorStand.getPersistentDataContainer().set(LEADERBOARD_KEY, PersistentDataType.STRING, plugin.getName());
     }
 
+    public void summon(Plugin plugin, int rank) {
+        armorStand = (ArmorStand) location.getWorld().spawnEntity(location, EntityType.ARMOR_STAND);
+        armorStand.setHeadPose(headPose);
+        armorStand.setBodyPose(bodyPose);
+        armorStand.setLeftArmPose(leftArmPose);
+        armorStand.setRightArmPose(rightArmPose);
+        armorStand.setLeftLegPose(leftLegPose);
+        armorStand.setRightLegPose(rightLegPose);
+        armorStand.setSmall(small);
+        armorStand.setVisible(true);
+        armorStand.setInvulnerable(true);
+        armorStand.setGravity(false);
+        armorStand.setBasePlate(false);
+        armorStand.setArms(true);
+        armorStand.setCustomNameVisible(true);
+        armorStand.getEquipment().setChestplate(chestplate);
+        armorStand.getEquipment().setLeggings(leggings);
+        armorStand.getEquipment().setBoots(boots);
+        armorStand.getEquipment().setItemInMainHand(itemInMainHand);
+        armorStand.getEquipment().setItemInOffHand(itemInOffHand);
+        armorStand.getPersistentDataContainer().set(LEADERBOARD_KEY, PersistentDataType.STRING, plugin.getName());
+        armorStand.getPersistentDataContainer().set(LEADERBOARD_RANK_KEY, PersistentDataType.INTEGER, rank);
+
+        statisticArmorStand = (ArmorStand) location.getWorld().spawnEntity(location.clone().add(0, small ? 1.25 : 2.25, 0), EntityType.ARMOR_STAND);
+        statisticArmorStand.setVisible(false);
+        statisticArmorStand.setInvulnerable(true);
+        statisticArmorStand.setGravity(false);
+        statisticArmorStand.setBasePlate(false);
+        statisticArmorStand.setCustomNameVisible(true);
+        statisticArmorStand.setMarker(true);
+        statisticArmorStand.getPersistentDataContainer().set(LEADERBOARD_KEY, PersistentDataType.STRING, plugin.getName());
+        statisticArmorStand.getPersistentDataContainer().set(LEADERBOARD_RANK_KEY, PersistentDataType.INTEGER, rank);
+    }
+
     public static boolean isLeaderboardArmorstand(ArmorStand armorStand, Plugin plugin) {
         if (armorStand == null) return false;
         if (armorStand.getPersistentDataContainer().has(LEADERBOARD_KEY, PersistentDataType.STRING)) {
@@ -92,5 +128,11 @@ class ArmorstandLB {
     public static boolean isLeaderboardArmorstand(ArmorStand armorStand) {
         if (armorStand == null) return false;
         return armorStand.getPersistentDataContainer().has(LEADERBOARD_KEY, PersistentDataType.STRING);
+    }
+
+    public static boolean isLeaderboardArmorstandForRank(ArmorStand armorStand, Plugin plugin, int rank) {
+        if (!isLeaderboardArmorstand(armorStand, plugin)) return false;
+        Integer armorStandRank = armorStand.getPersistentDataContainer().get(LEADERBOARD_RANK_KEY, PersistentDataType.INTEGER);
+        return armorStandRank != null && armorStandRank == rank;
     }
 }
