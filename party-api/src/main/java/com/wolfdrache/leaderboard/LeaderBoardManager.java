@@ -50,6 +50,11 @@ public class LeaderBoardManager {
                     armorStand.remove();
                 }
             }
+            for (TextDisplay textDisplay : armLB.location.getWorld().getEntitiesByClass(TextDisplay.class)) {
+                if (ArmorstandLB.isLeaderboardArmorstand(textDisplay, plugin)) {
+                    textDisplay.remove();
+                }
+            }
         }
     }
 

@@ -10,27 +10,35 @@ import org.bukkit.OfflinePlayer;
 import org.bukkit.command.TabExecutor;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.permissions.Permission;
 import org.bukkit.plugin.Plugin;
 
 import com.wolfdrache.serverapi.gamemodes.GameService.CommandType;
+import org.jetbrains.annotations.Nullable;
 
 public class GameCommandManager {
-    private final Map<CommandType, Map<Plugin, TabExecutor>> commands = new HashMap<>();
+    private record CommandData(TabExecutor executor, Permission permission, Plugin plugin, CommandType commandType) {
+    }
+    private final Map<CommandType, Map<Plugin, CommandData>> commands = new HashMap<>();
     private final Map<Player, Plugin> playerPluginMap = new HashMap<>();
     private final Map<Plugin, String> pluginAliases = new HashMap<>();
     private final List<Function<OfflinePlayer, ItemStack>> statsDisplayItems = new ArrayList<>();
 
-    public void registerCommand(Plugin plugin, CommandType command, TabExecutor executor) {
-        commands.computeIfAbsent(command, k -> new HashMap<>()).put(plugin, executor);
+    public void registerCommand(Plugin plugin, CommandType command, TabExecutor executor, @Nullable Permission permission) {
+        commands.computeIfAbsent(command, _ -> new HashMap<>()).put(plugin, new CommandData(executor, permission, plugin, command));
     }
 
-    public List<String> getRegisteredPluginsForCommand(CommandType command) {
-        Map<Plugin, TabExecutor> pluginMap = commands.get(command);
+    public List<String> getRegisteredPluginsForCommand(CommandType command, Player player) {
+        Map<Plugin, CommandData> pluginMap = commands.get(command);
         if (pluginMap == null) {
             return new ArrayList<>();
         }
         List<String> pluginNames = new ArrayList<>();
         for (Plugin plugin : pluginMap.keySet()) {
+            CommandData commandData = pluginMap.get(plugin);
+            if (commandData.permission != null && !player.hasPermission(commandData.permission)) {
+                continue;
+            }
             if (pluginAliases.containsKey(plugin)) {
                 pluginNames.add(pluginAliases.get(plugin));
             } else {
@@ -41,7 +49,7 @@ public class GameCommandManager {
     }
 
     public Plugin getPluginForCommand(CommandType command, String pluginName) {
-        Map<Plugin, TabExecutor> pluginMap = commands.get(command);
+        Map<Plugin, CommandData> pluginMap = commands.get(command);
         if (pluginMap == null) {
             return null;
         }
@@ -55,12 +63,19 @@ public class GameCommandManager {
         return null;
     }
 
-    public TabExecutor getExecutorForCommand(CommandType command, Plugin plugin) {
-        Map<Plugin, TabExecutor> pluginMap = commands.get(command);
+    public TabExecutor getExecutorForCommand(CommandType command, Plugin plugin, Player player) {
+        Map<Plugin, CommandData> pluginMap = commands.get(command);
         if (pluginMap == null) {
             return null;
         }
-        return pluginMap.get(plugin);
+        CommandData commandData = pluginMap.get(plugin);
+        if (commandData == null) {
+            return null;
+        }
+        if (commandData.permission != null && !player.hasPermission(commandData.permission)) {
+            return null;
+        }
+        return commandData.executor;
     }
 
     public Plugin getPluginForPlayer(Player player) {
@@ -103,7 +118,7 @@ public class GameCommandManager {
 
     public void leaveCurrentGame(Player player) {
         Plugin plugin = playerPluginMap.get(player);
-        TabExecutor executor = getExecutorForCommand(CommandType.LEAVE, plugin);
+        TabExecutor executor = getExecutorForCommand(CommandType.LEAVE, plugin, player);
         if (executor != null) {
             executor.onCommand(player, null, "leave", new String[0]);
         }

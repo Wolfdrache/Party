@@ -38,7 +38,7 @@ public class GameCommands implements TabExecutor {
                 MessageHelper.sendMessage(player, MessageHelper.Type.SYSTEM, "You are not associated with any plugin.");
                 return true;
             }
-            executor = gameCommandManager.getExecutorForCommand(gameCommandType, plugin);
+            executor = gameCommandManager.getExecutorForCommand(gameCommandType, plugin, player);
             if (executor != null) {
                 executor.onCommand(sender, command, label, args);
             }
@@ -48,7 +48,7 @@ public class GameCommands implements TabExecutor {
                 MessageHelper.sendMessage(player, MessageHelper.Type.SYSTEM, "Invalid plugin specified.");
                 return true;
             }
-            executor = gameCommandManager.getExecutorForCommand(gameCommandType, plugin);
+            executor = gameCommandManager.getExecutorForCommand(gameCommandType, plugin, player);
             if (executor != null) {
                 String[] subArgs = new String[args.length - 1];
                 System.arraycopy(args, 1, subArgs, 0, subArgs.length);
@@ -60,14 +60,17 @@ public class GameCommands implements TabExecutor {
     
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
+        if (!(sender instanceof Player player)) {
+            return List.of();
+        }
         if (args.length == 1) {
-            return gameCommandManager.getRegisteredPluginsForCommand(gameCommandType).stream()
+            return gameCommandManager.getRegisteredPluginsForCommand(gameCommandType, player).stream()
                 .filter(name -> name.toLowerCase().startsWith(args[0].toLowerCase()))
                 .toList();
         } else if (args.length >= 2) {
             Plugin plugin = gameCommandManager.getPluginForCommand(gameCommandType, args[0]);
             if (plugin != null) {
-                TabExecutor executor = gameCommandManager.getExecutorForCommand(gameCommandType, plugin);
+                TabExecutor executor = gameCommandManager.getExecutorForCommand(gameCommandType, plugin, player);
                 if (executor != null) {
                     String[] subArgs = new String[args.length - 1];
                     System.arraycopy(args, 1, subArgs, 0, subArgs.length);

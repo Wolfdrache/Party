@@ -7,6 +7,7 @@ import org.bukkit.OfflinePlayer;
 import org.bukkit.command.TabExecutor;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.permissions.Permission;
 import org.bukkit.plugin.Plugin;
 
 import com.wolfdrache.party.gamemodes.GameCommandManager;
@@ -22,7 +23,7 @@ public class GameServiceImpl implements GameService {
 
     @Override
     public void registerCommand(Plugin plugin, GameCommandTypes command, TabExecutor executor) {
-        gameCommandManager.registerCommand(plugin, command.commandType, executor);
+        gameCommandManager.registerCommand(plugin, command.commandType, executor, null);
     }
 
     @Override
@@ -52,7 +53,12 @@ public class GameServiceImpl implements GameService {
 
     @Override
     public void registerCommand(Plugin plugin, GameService.CommandType command, TabExecutor executor) {
-        gameCommandManager.registerCommand(plugin, command, executor);
+        gameCommandManager.registerCommand(plugin, command, executor, null);
+    }
+
+    @Override
+    public void registerCommand(Plugin plugin, GameService.CommandType command, TabExecutor executor, Permission permission) {
+        gameCommandManager.registerCommand(plugin, command, executor, permission);
     }
 
     @Override

@@ -7,6 +7,7 @@ import org.bukkit.OfflinePlayer;
 import org.bukkit.command.TabExecutor;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.permissions.Permission;
 import org.bukkit.plugin.Plugin;
 
 public interface GameService {
@@ -28,6 +29,7 @@ public interface GameService {
     void registerCommand(Plugin plugin, GameCommandTypes command, TabExecutor executor);
     
     void registerCommand(Plugin plugin, CommandType command, TabExecutor executor);
+    void registerCommand(Plugin plugin, CommandType command, TabExecutor executor, Permission permission);
 
     @Deprecated
     void joinPlugin(Player player, Plugin plugin);
