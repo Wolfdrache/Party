@@ -30,6 +30,7 @@ public interface GameService {
     
     void registerCommand(Plugin plugin, CommandType command, TabExecutor executor);
     void registerCommand(Plugin plugin, CommandType command, TabExecutor executor, Permission permission);
+    void registerCommand(Plugin plugin, CommandType command, TabExecutor executor, String permission);
 
     @Deprecated
     void joinPlugin(Player player, Plugin plugin);

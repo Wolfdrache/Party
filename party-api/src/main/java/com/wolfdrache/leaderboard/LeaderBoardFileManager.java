@@ -4,12 +4,17 @@ import java.io.File;
 import java.util.HashMap;
 import java.util.Map;
 
+import com.wolfdrache.helper.Helper;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.Registry;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.trim.TrimMaterial;
+import org.bukkit.inventory.meta.trim.TrimPattern;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.util.EulerAngle;
 
@@ -74,6 +79,7 @@ class LeaderBoardFileManager {
         }
         String itemString = section.getString(key + ".type");
         boolean enchanted = section.getBoolean(key + ".enchanted", false);
+        ConfigurationSection trimSection = section.getConfigurationSection(key + ".trim");
         Material material = Material.getMaterial(itemString);
         if (material == null) {
             plugin.getLogger().warning("Invalid material for " + key + ": " + itemString);
@@ -82,6 +88,17 @@ class LeaderBoardFileManager {
         ItemStack itemStack = new ItemStack(material);
         if (enchanted) {
             itemStack.addUnsafeEnchantment(Enchantment.UNBREAKING, 1); // Example enchantment, adjust as needed
+        }
+        if (trimSection != null) {
+            String patternStrg = trimSection.getString("pattern");
+            assert patternStrg != null;
+            TrimPattern pattern = Registry.TRIM_PATTERN.get(NamespacedKey.minecraft(patternStrg.toLowerCase()));
+            String materialStrg = trimSection.getString("material");
+            assert materialStrg != null;
+            TrimMaterial materialTrim = Registry.TRIM_MATERIAL.get(NamespacedKey.minecraft(materialStrg.toLowerCase()));
+            if (pattern != null && materialTrim != null) {
+                Helper.giveArmorTrim(itemStack, pattern, materialTrim);
+            }
         }
         return itemStack;
     }

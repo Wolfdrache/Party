@@ -126,7 +126,7 @@ public class Party extends JavaPlugin {
             command.setExecutor(new GameCommands(gameManager, commandType));
         }
         gameService.registerPluginAlias(this, "reports");
-        gameService.registerCommand(this, CommandType.ADMIN, reportsTeamCommand);
+        gameService.registerCommand(this, CommandType.ADMIN, reportsTeamCommand, Bukkit.getPluginManager().getPermission("reports.manage"));
 
         getServer().getPluginManager().registerEvents(new LeaderBoardListener(this), this);
 

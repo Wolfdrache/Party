@@ -3,6 +3,7 @@ package com.wolfdrache.party.service;
 import java.util.List;
 import java.util.function.Function;
 
+import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.command.TabExecutor;
 import org.bukkit.entity.Player;
@@ -59,6 +60,12 @@ public class GameServiceImpl implements GameService {
     @Override
     public void registerCommand(Plugin plugin, GameService.CommandType command, TabExecutor executor, Permission permission) {
         gameCommandManager.registerCommand(plugin, command, executor, permission);
+    }
+
+    @Override
+    public void registerCommand(Plugin plugin, CommandType command, TabExecutor executor, String permission) {
+        Permission perm = Bukkit.getPluginManager().getPermission(permission);
+        gameCommandManager.registerCommand(plugin, command, executor, perm);
     }
 
     @Override

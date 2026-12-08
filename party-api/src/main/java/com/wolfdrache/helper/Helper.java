@@ -17,8 +17,12 @@ import net.luckperms.api.model.user.User;
 import net.luckperms.api.model.group.Group;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ArmorMeta;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.SkullMeta;
+import org.bukkit.inventory.meta.trim.ArmorTrim;
+import org.bukkit.inventory.meta.trim.TrimMaterial;
+import org.bukkit.inventory.meta.trim.TrimPattern;
 
 import java.text.NumberFormat;
 import java.util.Arrays;
@@ -175,6 +179,14 @@ public class Helper {
             meta.addItemFlags(ItemFlag.HIDE_DYE);
             meta.addItemFlags(ItemFlag.HIDE_UNBREAKABLE);
             meta.addItemFlags(ItemFlag.HIDE_ARMOR_TRIM);
+            item.setItemMeta(meta);
+        }
+        return item;
+    }
+    public static ItemStack giveArmorTrim(ItemStack item, TrimPattern pattern, TrimMaterial material) {
+        ItemMeta meta = item.getItemMeta();
+        if (meta instanceof ArmorMeta armorMeta) {
+            armorMeta.setTrim(new ArmorTrim(material, pattern));
             item.setItemMeta(meta);
         }
         return item;
