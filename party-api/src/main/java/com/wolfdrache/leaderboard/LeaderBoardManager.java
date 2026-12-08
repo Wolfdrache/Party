@@ -15,6 +15,7 @@ import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.TextDisplay;
 import org.bukkit.inventory.EntityEquipment;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.SkullMeta;
@@ -101,13 +102,13 @@ public class LeaderBoardManager {
 
         bindTrackedArmorstandsForRank(armorstandLB, plugin, rank);
         boolean hasMainStand = armorstandLB.armorStand != null && armorstandLB.armorStand.isValid() && !armorstandLB.armorStand.isDead();
-        boolean hasStatisticStand = armorstandLB.statisticArmorStand != null && armorstandLB.statisticArmorStand.isValid() && !armorstandLB.statisticArmorStand.isDead();
+        boolean hasStatisticStand = armorstandLB.statisticDisplay != null && armorstandLB.statisticDisplay.isValid() && !armorstandLB.statisticDisplay.isDead();
         if (!hasMainStand || !hasStatisticStand) {
             removeTaggedArmorstandsForRank(armorstandLB, plugin, rank);
             armorstandLB.summon(plugin, rank);
             bindTrackedArmorstandsForRank(armorstandLB, plugin, rank);
             hasMainStand = armorstandLB.armorStand != null && armorstandLB.armorStand.isValid() && !armorstandLB.armorStand.isDead();
-            hasStatisticStand = armorstandLB.statisticArmorStand != null && armorstandLB.statisticArmorStand.isValid() && !armorstandLB.statisticArmorStand.isDead();
+            hasStatisticStand = armorstandLB.statisticDisplay != null && armorstandLB.statisticDisplay.isValid() && !armorstandLB.statisticDisplay.isDead();
         }
         if (!hasMainStand || !hasStatisticStand) return;
 
@@ -118,7 +119,7 @@ public class LeaderBoardManager {
         EntityEquipment equipment = armorstandLB.armorStand.getEquipment();
         equipment.setHelmet(playerHead);
         String pointsStatistics = playerStatsProvider.apply(topPlayer).getPointsStatistics();
-        armorstandLB.statisticArmorStand.customName(Helper.createComponent("§e" + pointsStatistics));
+        armorstandLB.statisticDisplay.customName(Helper.createComponent("§e" + pointsStatistics));
     }
 
     private void bindTrackedArmorstandsForRank(ArmorstandLB armorstandLB, Plugin plugin, int rank) {
@@ -126,18 +127,23 @@ public class LeaderBoardManager {
         Location baseLocation = armorstandLB.location;
         Location statisticLocation = baseLocation.clone().add(0, armorstandLB.small ? 1.25 : 2.25, 0);
         ArmorStand mainStand = null;
-        ArmorStand statsStand = null;
+        TextDisplay statsStand = null;
         for (ArmorStand armorStand : baseLocation.getWorld().getEntitiesByClass(ArmorStand.class)) {
             if (!ArmorstandLB.isLeaderboardArmorstandForRank(armorStand, plugin, rank)) continue;
             Location armorStandLocation = armorStand.getLocation();
             if (armorStandLocation.distanceSquared(baseLocation) <= 0.25) {
                 mainStand = armorStand;
-            } else if (armorStandLocation.distanceSquared(statisticLocation) <= 0.25) {
-                statsStand = armorStand;
+            }
+        }
+        for (TextDisplay textDisplay : baseLocation.getWorld().getEntitiesByClass(TextDisplay.class)) {
+            if (!ArmorstandLB.isLeaderboardArmorstandForRank(textDisplay, plugin, rank)) continue;
+            Location textDisplayLocation = textDisplay.getLocation();
+            if (textDisplayLocation.distanceSquared(statisticLocation) <= 0.25) {
+                statsStand = textDisplay;
             }
         }
         armorstandLB.armorStand = mainStand;
-        armorstandLB.statisticArmorStand = statsStand;
+        armorstandLB.statisticDisplay = statsStand;
     }
 
     private void removeTaggedArmorstandsForRank(ArmorstandLB armorstandLB, Plugin plugin, int rank) {
