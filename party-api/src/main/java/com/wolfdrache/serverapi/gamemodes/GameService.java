@@ -17,7 +17,8 @@ public interface GameService {
         START (false),
         ADMIN (true),
         STATS (true),
-        FORCEJOIN (true);
+        FORCEJOIN (true),
+        LEADERBOARD (true);
 
         public final boolean requiresPlugin;
         CommandType(boolean requiresPlugin) {

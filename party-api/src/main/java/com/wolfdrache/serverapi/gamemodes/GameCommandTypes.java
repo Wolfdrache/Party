@@ -8,7 +8,8 @@ public enum GameCommandTypes {
     START (CommandType.START),
     ADMIN (CommandType.ADMIN),
     STATS (CommandType.STATS),
-    FORCEJOIN (CommandType.FORCEJOIN);
+    FORCEJOIN (CommandType.FORCEJOIN),
+    LEADERBOARD (CommandType.LEADERBOARD);
 
     public final GameService.CommandType commandType;
     GameCommandTypes(CommandType commandType) {

@@ -41,6 +41,9 @@ commands:
   stats:
     description: statsCommand for Game Modes
     usage: /stats <gamemode>
+  leaderboard:
+    description: leaderboardCommand for Game Modes
+    usage: /leaderboard <gamemode>
   admin:
     description: adminCommand for Game Modes
     usage: /admin <plugin> <subcommand> [args]
