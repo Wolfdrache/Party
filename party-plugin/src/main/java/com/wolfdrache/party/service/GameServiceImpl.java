@@ -3,6 +3,7 @@ package com.wolfdrache.party.service;
 import java.util.List;
 import java.util.function.Function;
 
+import com.wolfdrache.serverapi.gamemodes.GameCmdCategory;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.command.TabExecutor;
@@ -24,22 +25,36 @@ public class GameServiceImpl implements GameService {
 
     @Override
     public void registerCommand(Plugin plugin, GameCommandTypes command, TabExecutor executor) {
-        gameCommandManager.registerCommand(plugin, command.commandType, executor, null);
+        GameCmdCategory category = gameCommandManager.getCategoryForPlugin(plugin);
+        registerCommand(category, command.commandType, executor);
     }
 
     @Override
     public void joinPlugin(Player player, Plugin plugin) {
-        gameCommandManager.setPluginForPlayer(player, plugin);
+        GameCmdCategory category = gameCommandManager.getCategoryForPlugin(plugin);
+        joinGame(player, category);
     }
 
     @Override
     public void leaveGame(Player player, Plugin plugin) {
-        gameCommandManager.removePluginForPlayer(player, plugin);
+        GameCmdCategory category = gameCommandManager.getCategoryForPlugin(plugin);
+        leaveGame(player, category);
     }
-    
+
+    @Override
+    public void joinGame(Player player, GameCmdCategory category) {
+        gameCommandManager.setPluginForPlayer(player, category);
+    }
+
+    @Override
+    public void leaveGame(Player player, GameCmdCategory category) {
+        gameCommandManager.removePluginForPlayer(player, category);
+    }
+
     @Override
     public void registerPluginAlias(Plugin plugin, String alias) {
-        gameCommandManager.registerPluginAlias(plugin, alias);
+        GameCmdCategory category = gameCommandManager.getCategoryForPlugin(plugin);
+        gameCommandManager.registerPluginAlias(category, alias);
     }
 
     @Override 
@@ -54,18 +69,46 @@ public class GameServiceImpl implements GameService {
 
     @Override
     public void registerCommand(Plugin plugin, GameService.CommandType command, TabExecutor executor) {
-        gameCommandManager.registerCommand(plugin, command, executor, null);
+        GameCmdCategory category = gameCommandManager.getCategoryForPlugin(plugin);
+        registerCommand(category, command, executor);
     }
 
     @Override
     public void registerCommand(Plugin plugin, GameService.CommandType command, TabExecutor executor, Permission permission) {
-        gameCommandManager.registerCommand(plugin, command, executor, permission);
+        GameCmdCategory category = gameCommandManager.getCategoryForPlugin(plugin);
+        registerCommand(category, command, executor, permission);
     }
 
     @Override
     public void registerCommand(Plugin plugin, CommandType command, TabExecutor executor, String permission) {
+        GameCmdCategory category = gameCommandManager.getCategoryForPlugin(plugin);
+        registerCommand(category, command, executor, permission);
+    }
+
+    @Override
+    public GameCmdCategory registerCommandCategory(String name, Plugin plugin) {
+        return gameCommandManager.registerCommandCategory(name, plugin);
+    }
+
+    @Override
+    public GameCmdCategory registerCommandCategory(Plugin plugin) {
+        return registerCommandCategory(plugin.getName(), plugin);
+    }
+
+    @Override
+    public void registerCommand(GameCmdCategory category, CommandType command, TabExecutor executor) {
+        gameCommandManager.registerCommand(category, command, executor, null);
+    }
+
+    @Override
+    public void registerCommand(GameCmdCategory category, CommandType command, TabExecutor executor, Permission permission) {
+        gameCommandManager.registerCommand(category, command, executor, permission);
+    }
+
+    @Override
+    public void registerCommand(GameCmdCategory category, CommandType command, TabExecutor executor, String permission) {
         Permission perm = Bukkit.getPluginManager().getPermission(permission);
-        gameCommandManager.registerCommand(plugin, command, executor, perm);
+        gameCommandManager.registerCommand(category, command, executor, perm);
     }
 
     @Override
@@ -76,10 +119,5 @@ public class GameServiceImpl implements GameService {
     @Override
     public void leaveCurrentGame(Player player) {
         gameCommandManager.leaveCurrentGame(player);
-    }
-
-    @Override
-    public String getPluginAlias(Plugin plugin) {
-        return gameCommandManager.getPluginAlias(plugin);
     }
 }

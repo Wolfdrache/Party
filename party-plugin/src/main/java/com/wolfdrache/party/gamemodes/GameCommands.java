@@ -2,6 +2,7 @@ package com.wolfdrache.party.gamemodes;
 
 import java.util.List;
 
+import com.wolfdrache.serverapi.gamemodes.GameCmdCategory;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabExecutor;
@@ -26,7 +27,7 @@ public class GameCommands implements TabExecutor {
             sender.sendMessage("You must be a player to use this command.");
             return true;
         }
-        Plugin plugin;
+        GameCmdCategory plugin;
         TabExecutor executor;
         if (args.length == 0) {
             if (gameCommandType.requiresPlugin) {
@@ -68,7 +69,7 @@ public class GameCommands implements TabExecutor {
                 .filter(name -> name.toLowerCase().startsWith(args[0].toLowerCase()))
                 .toList();
         } else if (args.length >= 2) {
-            Plugin plugin = gameCommandManager.getPluginForCommand(gameCommandType, args[0]);
+            GameCmdCategory plugin = gameCommandManager.getPluginForCommand(gameCommandType, args[0]);
             if (plugin != null) {
                 TabExecutor executor = gameCommandManager.getExecutorForCommand(gameCommandType, plugin, player);
                 if (executor != null) {

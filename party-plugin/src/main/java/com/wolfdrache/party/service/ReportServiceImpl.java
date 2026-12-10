@@ -32,6 +32,11 @@ public class ReportServiceImpl implements ReportService {
 
     @Override 
     public Inventory openReports(Player player) {
+        return openReportsGui(player);
+    }
+
+    @Override
+    public Inventory openReportsGui(Player player) {
         if (!player.hasPermission("reports.manage")) {
             MessageHelper.sendMessage(player, MessageHelper.Type.REPORT, "§cDu kannst keine Reports verwalten.");
             return null;

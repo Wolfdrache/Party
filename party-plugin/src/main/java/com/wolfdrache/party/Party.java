@@ -16,8 +16,7 @@ import com.wolfdrache.party.service.*;
 import com.wolfdrache.serverapi.achievements.AchievementService;
 import com.wolfdrache.serverapi.coins.CoinService;
 import com.wolfdrache.serverapi.configuration.ConfigurationService;
-import com.wolfdrache.serverapi.gamemodes.GameService;
-import com.wolfdrache.serverapi.gamemodes.GameService.CommandType;
+import com.wolfdrache.serverapi.gamemodes.*;
 import com.wolfdrache.serverapi.gamemodes.roundManagement.RoundService;
 import com.wolfdrache.serverapi.reports.*;
 
@@ -120,13 +119,13 @@ public class Party extends JavaPlugin {
         this.roundService = new RoundServiceImpl(roundManager, gameService);
         Bukkit.getServicesManager().register(RoundService.class, this.roundService, this, ServicePriority.Normal);
 
-        for (CommandType commandType : CommandType.values()) {
+        for (GameService.CommandType commandType : GameService.CommandType.values()) {
             PluginCommand command = getCommand(commandType.name().toLowerCase());
             assert command != null;
             command.setExecutor(new GameCommands(gameManager, commandType));
         }
-        gameService.registerPluginAlias(this, "reports");
-        gameService.registerCommand(this, CommandType.ADMIN, reportsTeamCommand, Bukkit.getPluginManager().getPermission("reports.manage"));
+        GameCmdCategory category = gameService.registerCommandCategory("reports", this);
+        gameService.registerCommand(category, GameService.CommandType.ADMIN, reportsTeamCommand, Bukkit.getPluginManager().getPermission("reports.manage"));
 
         getServer().getPluginManager().registerEvents(new LeaderBoardListener(this), this);
 

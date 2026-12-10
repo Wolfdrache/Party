@@ -25,22 +25,36 @@ public interface GameService {
         }
     }
 
-    @Deprecated 
+    @Deprecated (forRemoval = true)
     void registerCommand(Plugin plugin, GameCommandTypes command, TabExecutor executor);
-    
+
+    @Deprecated
     void registerCommand(Plugin plugin, CommandType command, TabExecutor executor);
+    @Deprecated
     void registerCommand(Plugin plugin, CommandType command, TabExecutor executor, Permission permission);
+    @Deprecated
     void registerCommand(Plugin plugin, CommandType command, TabExecutor executor, String permission);
 
-    @Deprecated
+    GameCmdCategory registerCommandCategory(String name, Plugin plugin);
+    GameCmdCategory registerCommandCategory(Plugin plugin);
+    void registerCommand(GameCmdCategory category, CommandType command, TabExecutor executor);
+    void registerCommand(GameCmdCategory category, CommandType command, TabExecutor executor, Permission permission);
+    void registerCommand(GameCmdCategory category, CommandType command, TabExecutor executor, String permission);
+
+    @Deprecated (forRemoval = true)
     void joinPlugin(Player player, Plugin plugin);
-    @Deprecated
+    @Deprecated (forRemoval = true)
     void leaveGame(Player player, Plugin plugin);
 
+    @Deprecated
+    void joinGame(Player player, GameCmdCategory category);
+    @Deprecated
+    void leaveGame(Player player, GameCmdCategory category);
+
+    @Deprecated (forRemoval = true)
     void registerPluginAlias(Plugin plugin, String alias);
     void registerStatsDisplayItem(Function<OfflinePlayer, ItemStack> itemSupplier);
     List<ItemStack> getStatsItems(OfflinePlayer player);
     boolean isPlayingAnyGame(Player player);
     void leaveCurrentGame(Player player);
-    String getPluginAlias(Plugin plugin);
 }
