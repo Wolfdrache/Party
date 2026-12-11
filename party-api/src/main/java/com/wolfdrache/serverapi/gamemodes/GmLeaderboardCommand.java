@@ -34,6 +34,8 @@ public class GmLeaderboardCommand implements TabExecutor {
             OfflinePlayer targetPlayer = Bukkit.getOfflinePlayer(args[0]);
             if (targetPlayer.hasPlayedBefore() || targetPlayer.isOnline()) {
                 sendLeaderboard(player, targetPlayer);
+            } else {
+                player.sendMessage("§cDer Spieler wurde nicht gefunden.");
             }
         }
         return true;
@@ -45,8 +47,6 @@ public class GmLeaderboardCommand implements TabExecutor {
         if (searchedPlayer != null) {
             highlightedRank = statsManager.getRankForPlayer(searchedPlayer);
             startRank = Math.max(1, highlightedRank - 2);
-
-            player.sendMessage("§6Rangliste für: " + gameTitle);
         }
         player.sendMessage("§8§m------------------------------");
         player.sendMessage(startRank == 1 ? "§6Top 5 Spieler für: " + gameTitle : "§6Rangliste für: " + gameTitle);
