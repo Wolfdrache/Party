@@ -88,6 +88,11 @@ public class LeaderBoardManager {
         return playerStatsProvider.apply(player).getPoints();
     }
 
+    public OfflinePlayer getPlayerAtRank(int rank) {
+        if (leaderboard.size() < rank) return null;
+        return Bukkit.getOfflinePlayer(leaderboard.get(rank - 1));
+    }
+
     public int getLowestLeaderboardRank() {
         if (armorstandMap.isEmpty()) return 1;
         return armorstandMap.keySet().stream().max(Integer::compareTo).orElse(1);
