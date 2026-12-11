@@ -9,10 +9,10 @@ import org.bukkit.entity.Player;
 
 import java.util.List;
 
-public class StatsCommand implements TabExecutor {
+public class GmStatsCommand implements TabExecutor {
     private final IStatsManager statsManager;
 
-    public StatsCommand(IStatsManager statsManager) {
+    public GmStatsCommand(IStatsManager statsManager) {
         this.statsManager = statsManager;
     }
 
