@@ -48,25 +48,29 @@ public class GmLeaderboardCommand implements TabExecutor {
             highlightedRank = statsManager.getRankForPlayer(searchedPlayer);
             startRank = Math.max(1, highlightedRank - 2);
         }
-        player.sendMessage("§8§m------------------------------");
+        String border = "§8§m------------------------------";
+        player.sendMessage(border);
         player.sendMessage(startRank == 1 ? "§6Top 5 Spieler für: " + gameTitle : "§6Rangliste für: " + gameTitle);
-        player.sendMessage("§8§m------------------------------");
+        player.sendMessage(border);
 
         for (int i = 0; i < 5; i++) {
             int currentRank = startRank + i;
             OfflinePlayer topPlayer = statsManager.getPlayerAtRank(currentRank);
-            boolean highlight = currentRank == highlightedRank;
-            String rankPrefix = highlight ? "§e§l" : "§e";
-            String separator = highlight ? "§7§l: " : "§7: ";
-            String pointsPrefix = highlight ? "§6§l" : "§6";
+            String message;
+            int points = 0;
+            String playerName = "§cNiemand";
+            String statisticPoints = "0.00";
             if (topPlayer != null) {
                 IPlayerStats stats = statsManager.getPlayerStats(topPlayer);
-                player.sendMessage(rankPrefix + currentRank + ": " + Helper.getRankDisplayName(topPlayer) + separator + pointsPrefix + Helper.formatNumber(stats.getPoints()));
-            } else {
-                player.sendMessage(rankPrefix + currentRank + ": " + "§7...: " + pointsPrefix + "...");
+                points = stats.getPoints();
+                playerName = Helper.getPlayerRankName(topPlayer);
+                statisticPoints = stats.getPointsStatistics();
             }
+            message = "§e" + currentRank + "§7: " + playerName + "§7: §6" + Helper.formatNumber(points) + " §8(§7" + statisticPoints + "§8)";
+            if (currentRank == highlightedRank) message = Helper.makeBold(message);
+            player.sendMessage(message);
         }
-        player.sendMessage("§8§m------------------------------");
+        player.sendMessage(border);
     }
 
     @Override

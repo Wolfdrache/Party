@@ -1,4 +1,3 @@
-
 package com.wolfdrache.helper;
 
 import com.destroystokyo.paper.profile.PlayerProfile;
@@ -95,6 +94,61 @@ public class Helper {
                 : "Unknown";
 
         return prefix + name + suffix;
+    }
+
+    public static String makeBold(String text) {
+        if (text == null || text.isEmpty()) return "§l";
+
+        StringBuilder builder = new StringBuilder("§l");
+
+        for (int i = 0; i < text.length(); i++) {
+            char current = text.charAt(i);
+
+            if (current == '§' && i + 1 < text.length()) {
+                char code = Character.toLowerCase(text.charAt(i + 1));
+
+                // Keep RGB hex color sequences intact and re-apply bold once after the full sequence.
+                if (code == 'x' && isHexColorSequence(text, i)) {
+                    builder.append(text, i, i + 14);
+                    builder.append("§l");
+                    i += 13;
+                    continue;
+                }
+
+                builder.append('§').append(text.charAt(i + 1));
+
+                // Legacy color codes and reset remove formatting, so re-apply bold after them.
+                if (isLegacyColor(code) || code == 'r') {
+                    builder.append("§l");
+                }
+
+                i++;
+                continue;
+            }
+
+            builder.append(current);
+        }
+
+        return builder.toString();
+    }
+
+    private static boolean isLegacyColor(char code) {
+        return (code >= '0' && code <= '9') || (code >= 'a' && code <= 'f');
+    }
+
+    private static boolean isHexColorSequence(String text, int startIndex) {
+        if (startIndex + 13 >= text.length()) return false;
+        if (Character.toLowerCase(text.charAt(startIndex + 1)) != 'x') return false;
+
+        for (int segment = 0; segment < 6; segment++) {
+            int markerIndex = startIndex + 2 + (segment * 2);
+            int valueIndex = markerIndex + 1;
+
+            if (text.charAt(markerIndex) != '§') return false;
+            if (Character.digit(text.charAt(valueIndex), 16) == -1) return false;
+        }
+
+        return true;
     }
 
     public static Component createComponent(String text) {

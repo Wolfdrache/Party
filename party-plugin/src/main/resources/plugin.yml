@@ -44,6 +44,7 @@ commands:
   leaderboard:
     description: leaderboardCommand for Game Modes
     usage: /leaderboard <gamemode>
+    aliases: [lb]
   admin:
     description: adminCommand for Game Modes
     usage: /admin <plugin> <subcommand> [args]
