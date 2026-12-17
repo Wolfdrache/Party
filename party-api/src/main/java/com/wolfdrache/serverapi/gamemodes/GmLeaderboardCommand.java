@@ -2,6 +2,7 @@ package com.wolfdrache.serverapi.gamemodes;
 
 import com.wolfdrache.helper.Helper;
 import com.wolfdrache.leaderboard.IPlayerStats;
+import com.wolfdrache.leaderboard.LeaderBoardManager;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.command.Command;
@@ -44,8 +45,9 @@ public class GmLeaderboardCommand implements TabExecutor {
     private void sendLeaderboard(Player player, @Nullable OfflinePlayer searchedPlayer) {
         int startRank = 1;
         int highlightedRank = -1;
+        LeaderBoardManager lbManager = statsManager.getLeaderBoardManager();
         if (searchedPlayer != null) {
-            highlightedRank = statsManager.getRankForPlayer(searchedPlayer);
+            highlightedRank = lbManager.getRank(searchedPlayer);
             startRank = Math.max(1, highlightedRank - 2);
         }
         String border = "§8§m------------------------------";
@@ -55,7 +57,7 @@ public class GmLeaderboardCommand implements TabExecutor {
 
         for (int i = 0; i < 5; i++) {
             int currentRank = startRank + i;
-            OfflinePlayer topPlayer = statsManager.getPlayerAtRank(currentRank);
+            OfflinePlayer topPlayer = lbManager.getPlayerAtRank(currentRank);
             String message;
             int points = 0;
             String playerName = "§cNiemand";

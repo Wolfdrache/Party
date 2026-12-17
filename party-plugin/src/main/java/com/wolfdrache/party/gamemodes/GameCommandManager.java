@@ -24,7 +24,7 @@ public class GameCommandManager {
     private final Map<Player, GameCmdCategory> playerPluginMap = new HashMap<>();
     private final Map<GameCmdCategory, String> pluginAliases = new HashMap<>();
     private final List<Function<OfflinePlayer, ItemStack>> statsDisplayItems = new ArrayList<>();
-    private final Map<Plugin, GameCmdCategory> pluginCategoryMap = new HashMap<>();
+    private final Map<Plugin, GameCmdCategory> latestPluginCategoryMap = new HashMap<>();
     private final List<GameCmdCategory> registeredCategories = new ArrayList<>();
 
     public void registerCommand(GameCmdCategory category, CommandType command, TabExecutor executor, @Nullable Permission permission) {
@@ -39,15 +39,16 @@ public class GameCommandManager {
         }
         GameCmdCategory category = new GameCmdCategory(name, plugin);
         registeredCategories.add(category);
+        latestPluginCategoryMap.put(plugin, category);
         return category;
     }
 
     public @Nullable GameCmdCategory getCategoryForPlugin(Plugin plugin) {
-        if (pluginCategoryMap.containsKey(plugin)) {
-            return pluginCategoryMap.get(plugin);
+        if (latestPluginCategoryMap.containsKey(plugin)) {
+            return latestPluginCategoryMap.get(plugin);
         }
         GameCmdCategory category = registerCommandCategory(plugin.getName(), plugin);
-        pluginCategoryMap.put(plugin, category);
+        latestPluginCategoryMap.put(plugin, category);
         return category;
     }
 

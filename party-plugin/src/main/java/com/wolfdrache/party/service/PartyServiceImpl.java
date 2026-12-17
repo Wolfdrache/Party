@@ -24,8 +24,8 @@ public class PartyServiceImpl implements PartyService {
     }
 
     @Override
-    public void invitePlayer(Player player, Player invitedPlayer) {
-        partyManager.invitePlayer(player, invitedPlayer);
+    public boolean invitePlayer(Player player, Player invitedPlayer) {
+        return partyManager.invitePlayer(player, invitedPlayer);
     }
 
     @Override

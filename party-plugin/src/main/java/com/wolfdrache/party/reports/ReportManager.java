@@ -3,11 +3,9 @@ package com.wolfdrache.party.reports;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
+import com.wolfdrache.serverapi.reports.ReportCategory;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
@@ -18,19 +16,23 @@ import com.wolfdrache.party.general.MessageHelper;
 import com.wolfdrache.serverapi.reports.ReportModel;
 
 public class ReportManager {
-    private final String baseReportCategory = "general";
+    private final String baseReportCategoryStrg = "general";
+    private final ReportCategory baseReportCategory;
 
     private final FileManager fileManager;
 
     private final List<ReportModel> reports;
     private final Map<OfflinePlayer, PlayerReports> playerReports = new HashMap<>();
     private final Map<String, ReportCategory> reportCategories = new HashMap<>();
+    private final Map<ReportCategory, Set<String>> categoryReasons = new HashMap<>();
 
     public ReportManager(FileManager fileManager) {
         this.fileManager = fileManager;
         this.reports = fileManager.getReports();
         initializePlayerReports();
-        reportCategories.put(baseReportCategory, new ReportCategory(baseReportCategory));
+        this.baseReportCategory = new ReportCategory(baseReportCategoryStrg);
+        reportCategories.put(baseReportCategoryStrg, baseReportCategory);
+        categoryReasons.put(baseReportCategory, getReasons(baseReportCategory));
     }
 
     private void initializePlayerReports() {
@@ -106,23 +108,34 @@ public class ReportManager {
     }
 
     public String getBaseCategoryName() {
+        return baseReportCategoryStrg;
+    }
+    public ReportCategory getBaseReportCategory() {
         return baseReportCategory;
     }
 
-    public boolean addReason(String category, String reason) {
-        if (!reportCategories.containsKey(category.toLowerCase())) return false;
-        reportCategories.get(category.toLowerCase()).reasons.add(reason.toLowerCase());
+    public boolean addReason(ReportCategory category, String reason) {
+        Set<String> categoryReasonsSet = categoryReasons.computeIfAbsent(category, _ -> new HashSet<>(List.of("Custom")));
+        if (categoryReasonsSet.stream().anyMatch(r -> r.compareToIgnoreCase(reason) == 0)) return false;
+        categoryReasonsSet.add(reason);
         return true;
     }
 
-    public void createCategory(String name) {
-        if (reportCategories.containsKey(name.toLowerCase())) return;
-        reportCategories.put(name.toLowerCase(), new ReportCategory(name.toLowerCase()));
+    public Set<String> getReasons(ReportCategory category) {
+        return categoryReasons.getOrDefault(category, new HashSet<>(List.of("Custom")));
+    }
+
+    public ReportCategory createCategory(String name) {
+        ReportCategory category = getReportCategory(name);
+        if (category != null) return category;
+        category = new ReportCategory(name);
+        reportCategories.put(name, category);
+        return category;
     }
 
     public ReportCategory getReportCategory(String category) {
-        if (!reportCategories.containsKey(category.toLowerCase())) return null;
-        return reportCategories.get(category.toLowerCase());
+        Optional<String> key = reportCategories.keySet().stream().filter(c -> c.equalsIgnoreCase(category)).findFirst();
+        return key.map(reportCategories::get).orElse(null);
     }
 
     public List<String> getReportCategoryNames() {
@@ -168,5 +181,9 @@ public class ReportManager {
 
     public PlayerReports getPlayerReports(OfflinePlayer player) {
         return playerReports.get(player);
+    }
+
+    public boolean hasReason(ReportCategory reportCategory, String reason) {
+        return getReasons(reportCategory).stream().anyMatch(r -> r.equalsIgnoreCase(reason));
     }
 }

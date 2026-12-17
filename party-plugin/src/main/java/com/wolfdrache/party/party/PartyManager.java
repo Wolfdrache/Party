@@ -33,7 +33,7 @@ public class PartyManager {
         Bukkit.getPluginManager().callEvent(new PartyUpdateEvent(player, target, updateType));
     }
 
-    public void invitePlayer(Player player, Player invitedPlayer) {
+    public boolean invitePlayer(Player player, Player invitedPlayer) {
         PlayerConfiguration invitedPlayerConfig = configurationManager.getPlayerConfiguration(invitedPlayer);
         switch (invitedPlayerConfig.partyInviteMode) {
             case ALL:
@@ -41,18 +41,18 @@ public class PartyManager {
             case COMMON_FRIEND:
                 if (!friendsManager.haveCommonFriends(player, invitedPlayer)) {
                     MessageHelper.sendMessage(player, MessageHelper.Type.PARTY, "§7" + Helper.getPlayerRankName(invitedPlayer) + "§c akzeptiert nur Party-Einladungen von gemeinsamen Freunden.");
-                    return;
+                    return false;
                 }
                 break;
             case FRIENDS:
                 if (!friendsManager.areFriends(player, invitedPlayer)) {
                     MessageHelper.sendMessage(player, MessageHelper.Type.PARTY, "§7" + Helper.getPlayerRankName(invitedPlayer) + "§c akzeptiert nur Party-Einladungen von Freunden.");
-                    return;
+                    return false;
                 }
                 break;
             case NONE:
                 MessageHelper.sendMessage(player, MessageHelper.Type.PARTY, "§7" + Helper.getPlayerRankName(invitedPlayer) + "§c akzeptiert keine Party-Einladungen.");
-                return;
+                return false;
         }
         PartyData partyData = partyDataMap.get(player);
         if (partyData == null) {
@@ -61,20 +61,20 @@ public class PartyManager {
         }
         if (!partyData.leader.equals(player)) {
             MessageHelper.sendMessage(player, MessageHelper.Type.PARTY, "§cDu musst der Party-Leader sein, um Spieler einzuladen.");
-            return;
+            return false;
         } else if (partyData.leader.equals(invitedPlayer) || partyData.members.contains(invitedPlayer)) {
             MessageHelper.sendMessage(player, MessageHelper.Type.PARTY, "§c" + Helper.getPlayerRankName(invitedPlayer) + " ist bereits in der Party.");
-            return;
+            return false;
         }
         MessageHelper.sendPartyInviteMessage(player, invitedPlayer);
         partyData.invited.add(invitedPlayer);
-        
         pendingInvites.computeIfAbsent(invitedPlayer, _ -> new HashSet<>()).add(player);
         for (Player member : getPartyMembers(player)) {
             MessageHelper.sendMessage(member, MessageHelper.Type.PARTY, "§aEinladung an " + Helper.getPlayerRankName(invitedPlayer) + " gesendet.");
             firePartyUpdate(member, invitedPlayer, PartyUpdateEvent.PartyUpdateType.PARTY_INVITE_SENT);
         }
         firePartyUpdate(invitedPlayer, player, PartyUpdateEvent.PartyUpdateType.PARTY_INVITE_RECEIVED);
+        return true;
     }
 
     public void kickPlayer(Player player, Player playerToKick) {

@@ -47,9 +47,7 @@ public interface GameService {
     @Deprecated (forRemoval = true)
     void leaveGame(Player player, Plugin plugin);
 
-    @Deprecated
     void joinGame(Player player, GameCmdCategory category);
-    @Deprecated
     void leaveGame(Player player, GameCmdCategory category);
 
     @Deprecated (forRemoval = true)

@@ -2,6 +2,7 @@ package com.wolfdrache.party.reports;
 
 import java.util.List;
 
+import com.wolfdrache.serverapi.reports.ReportCategory;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.command.Command;
@@ -39,21 +40,21 @@ public class ReportCommand implements TabExecutor {
             return true;
         }
 
-        if (!reportCategory.reasons.contains(reason.toLowerCase())) {
+        if (!reportManager.hasReason(reportCategory, reason)) {
             player.sendMessage("Invalid reason for this category.");
             return true;
         }
 
-        String message = "";
+        StringBuilder message = new StringBuilder();
         if (args.length > 3) {
             for (int i = 3; i < args.length; i++) {
-                message += args[i] + " ";
+                message.append(args[i]).append(" ");
             }
-            message = message.trim();
+            message = new StringBuilder(message.toString().trim());
         }
 
         OfflinePlayer reportedPlayer = Bukkit.getOfflinePlayer(target);
-        reportManager.createReport(reportedPlayer, player, category, reason, message);
+        reportManager.createReport(reportedPlayer, player, category, reason, message.toString());
         
         MessageHelper.sendMessage(player, MessageHelper.Type.REPORT, "§8Dein Report an §c" + Helper.getPlayerRankName(reportedPlayer) + " §8wurde erstellt.");
         MessageHelper.sendMessage(player, MessageHelper.Type.REPORT, "§cAusnutzen von Reports ist verboten.");
@@ -74,7 +75,7 @@ public class ReportCommand implements TabExecutor {
         } else if (args.length == 3) {
             ReportCategory reportCategory = reportManager.getReportCategory(args[1]);
             if (reportCategory != null) {
-                return reportCategory.reasons.stream()
+                return reportManager.getReasons(reportCategory).stream()
                         .filter(reason -> reason.toLowerCase().startsWith(args[2].toLowerCase()))
                         .toList();
             }

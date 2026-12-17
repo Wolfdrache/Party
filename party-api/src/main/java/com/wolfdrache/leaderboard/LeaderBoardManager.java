@@ -39,6 +39,13 @@ public class LeaderBoardManager {
         removeOldArmorstands(plugin);
         updateArmorstands(plugin);
     }
+    public LeaderBoardManager(Plugin plugin, Function<OfflinePlayer, IPlayerStats> playerStatsProvider) {
+        List<UUID> startLeaderboard = new ArrayList<>();
+        for (OfflinePlayer player : Bukkit.getOfflinePlayers()) {
+            startLeaderboard.add(player.getUniqueId());
+        }
+        this(plugin, playerStatsProvider, startLeaderboard);
+    }
 
     public void removeOldArmorstands(Plugin plugin) {
         for (ArmorstandLB armLB : armorstandMap.values()) {

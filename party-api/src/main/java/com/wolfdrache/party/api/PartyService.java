@@ -13,7 +13,7 @@ public interface PartyService {
 
     Player getPartyLeader(Player player);
 
-    void invitePlayer(Player player, Player invitedPlayer);
+    boolean invitePlayer(Player player, Player invitedPlayer);
 
     void kickPlayer(Player player, Player playerToKick);
 

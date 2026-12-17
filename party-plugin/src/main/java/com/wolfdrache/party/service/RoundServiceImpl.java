@@ -1,5 +1,7 @@
 package com.wolfdrache.party.service;
 
+import com.wolfdrache.serverapi.ApiService;
+import com.wolfdrache.serverapi.gamemodes.GameCmdCategory;
 import com.wolfdrache.serverapi.gamemodes.roundManagement.PluginData;
 import com.wolfdrache.serverapi.gamemodes.roundManagement.RoundData;
 import com.wolfdrache.party.gamemodes.roundManagement.RoundManager;
@@ -18,11 +20,9 @@ import java.util.function.Consumer;
 
 public class RoundServiceImpl implements RoundService {
     private final RoundManager roundManager;
-    private final GameService gameService;
 
-    public RoundServiceImpl(RoundManager roundManager, GameService gameService) {
+    public RoundServiceImpl(RoundManager roundManager) {
         this.roundManager = roundManager;
-        this.gameService = gameService;
     }
 
     @Override
@@ -57,16 +57,20 @@ public class RoundServiceImpl implements RoundService {
 
     @Override
     public boolean registerPlayerToRound(Player player, IRound round, Plugin plugin) {
-        gameService.joinPlugin(player, plugin);
+        ApiService.getGameService().joinPlugin(player, plugin);
+        return roundManager.registerPlayerToRound(player, round);
+    }
+
+    @Override
+    public boolean registerPlayerToRound(Player player, IRound round, GameCmdCategory category) {
+        ApiService.getGameService().joinGame(player, category);
         return roundManager.registerPlayerToRound(player, round);
     }
 
     @Override
     public void removePlayerFromRound(Player player) {
-        RoundData data = roundManager.removePlayerFromRound(player);
-        if (data != null) {
-            gameService.leaveGame(player, data.getPlugin());
-        }
+        roundManager.removePlayerFromRound(player);
+        ApiService.getGameService().leaveCurrentGame(player);
     }
 
     @Override

@@ -1,5 +1,6 @@
 package com.wolfdrache.party.service;
 
+import com.wolfdrache.serverapi.reports.ReportCategory;
 import org.bukkit.entity.Player;
 
 import com.wolfdrache.party.general.MessageHelper;
@@ -16,13 +17,25 @@ public class ReportServiceImpl implements ReportService {
     }
 
     @Override
-    public void createCategory(String name) {
-        reportManager.createCategory(name);
+    public ReportCategory createCategory(String name) {
+        return reportManager.createCategory(name);
+    }
+
+    @Override
+    public boolean addReason(ReportCategory category, String reason) {
+        return reportManager.addReason(category, reason);
+    }
+
+    @Override
+    public ReportCategory getBaseCategory() {
+        return reportManager.getBaseReportCategory();
     }
 
     @Override
     public boolean addReason(String category, String reason) {
-        return reportManager.addReason(category, reason);
+        ReportCategory reportCategory = reportManager.getReportCategory(category);
+        if (reportCategory == null) return false;
+        return reportManager.addReason(reportCategory, reason);
     }
 
     @Override

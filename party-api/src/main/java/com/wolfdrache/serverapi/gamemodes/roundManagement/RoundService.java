@@ -1,5 +1,6 @@
 package com.wolfdrache.serverapi.gamemodes.roundManagement;
 
+import com.wolfdrache.serverapi.gamemodes.GameCmdCategory;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
@@ -17,7 +18,11 @@ public interface RoundService {
     boolean registerSpectateFunction(BiConsumer<Player, IRound> spectateFunction, Plugin plugin);
     boolean registerJoinFunction(BiConsumer<Player, IRound> joinFunction, Plugin plugin);
     boolean registerLeaveFunction(BiConsumer<Player, IRound> leaveFunction, Plugin plugin);
+
+    @Deprecated(forRemoval = true)
     boolean registerPlayerToRound(Player player, IRound round, Plugin plugin);
+
+    boolean registerPlayerToRound(Player player, IRound round, GameCmdCategory category);
     void removePlayerFromRound(Player player);
     boolean registerAllRoundsForPlugin(Plugin plugin, Map<IRound, Material> rounds);
     Map<IRound, Material> getRoundsWithDisplayItemForPlugin(Plugin plugin);

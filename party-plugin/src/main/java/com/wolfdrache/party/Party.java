@@ -13,6 +13,7 @@ import com.wolfdrache.party.party.*;
 import com.wolfdrache.party.reports.*;
 import com.wolfdrache.party.reports.ui.*;
 import com.wolfdrache.party.service.*;
+import com.wolfdrache.serverapi.ApiService;
 import com.wolfdrache.serverapi.achievements.AchievementService;
 import com.wolfdrache.serverapi.coins.CoinService;
 import com.wolfdrache.serverapi.configuration.ConfigurationService;
@@ -25,7 +26,6 @@ import net.milkbowl.vault.economy.Economy;
 import org.bukkit.Bukkit;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.plugin.RegisteredServiceProvider;
-import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 
 public class Party extends JavaPlugin {
@@ -72,15 +72,12 @@ public class Party extends JavaPlugin {
         this.coinManager = new CoinManager(economy, fileManager);
 
         this.coinService = new CoinServiceImpl(coinManager);
-        Bukkit.getServicesManager().register(CoinService.class, this.coinService, this, ServicePriority.Normal);
 
         this.configurationManager = new ConfigurationManager(fileManager);
         this.configurationService = new ConfigurationServiceImpl(configurationManager);
-        Bukkit.getServicesManager().register(ConfigurationService.class, this.configurationService, this, ServicePriority.Normal);
 
         this.friendsManager = new FriendsManager(fileManager, configurationManager);
         this.friendsService = new FriendsServiceImpl(friendsManager);
-        Bukkit.getServicesManager().register(FriendsService.class, this.friendsService, this, ServicePriority.Normal);
 
         getCommand("friends").setExecutor(new FriendsCommand(friendsManager));
         getServer().getPluginManager().registerEvents(new FriendsListener(friendsManager, configurationManager), this);
@@ -88,7 +85,6 @@ public class Party extends JavaPlugin {
         this.partyManager = new PartyManager(configurationManager, friendsManager);
         friendsManager.setPartyManager(partyManager);
         this.partyService = new PartyServiceImpl(partyManager);
-        Bukkit.getServicesManager().register(PartyService.class, this.partyService, this, ServicePriority.Normal);
         
         getCommand("party").setExecutor(new PartyCommand(partyManager));
         getCommand("partychat").setExecutor(new PartyChatCommand(partyManager));
@@ -102,7 +98,6 @@ public class Party extends JavaPlugin {
         this.reportManagerGui = new ReportManagerGui(reportManager);
         this.playerReportsGui = new PlayerReportsGui(reportManager, reportManagerGui);
         this.reportsGui = new ReportsGui(reportManager);
-        Bukkit.getServicesManager().register(ReportService.class, this.reportService, this, ServicePriority.Normal);
 
         ReportsTeamCommand reportsTeamCommand = new ReportsTeamCommand(reportManager);
         getCommand("report").setExecutor(new ReportCommand(reportManager));
@@ -114,10 +109,8 @@ public class Party extends JavaPlugin {
 
         this.gameManager = new GameCommandManager();
         this.gameService = new GameServiceImpl(gameManager);
-        Bukkit.getServicesManager().register(GameService.class, this.gameService, this, ServicePriority.Normal);
         this.roundManager = new RoundManager();
-        this.roundService = new RoundServiceImpl(roundManager, gameService);
-        Bukkit.getServicesManager().register(RoundService.class, this.roundService, this, ServicePriority.Normal);
+        this.roundService = new RoundServiceImpl(roundManager);
 
         for (GameService.CommandType commandType : GameService.CommandType.values()) {
             PluginCommand command = getCommand(commandType.name().toLowerCase());
@@ -131,19 +124,14 @@ public class Party extends JavaPlugin {
 
         this.achievementManager = new AchievementManager(fileManager, coinManager);
         this.achievementService = new AchievementServiceImpl(achievementManager);
-        Bukkit.getServicesManager().register(AchievementService.class, this.achievementService, this, ServicePriority.Normal);
         getServer().getPluginManager().registerEvents(new AchievemetsListener(achievementManager), this);
 
+        new ApiService(gameService, reportService, roundService, configurationService, coinService, achievementService, partyService, friendsService);
         getLogger().info("Party has been enabled!");
     }
 
     @Override
     public void onDisable() {
-        Bukkit.getServicesManager().unregister(PartyService.class, this.partyService);
-        Bukkit.getServicesManager().unregister(FriendsService.class, this.friendsService);
-        Bukkit.getServicesManager().unregister(ReportService.class, this.reportService);
-        Bukkit.getServicesManager().unregister(GameService.class, this.gameService);
-        Bukkit.getServicesManager().unregister(AchievementService.class, this.achievementService);
         getLogger().info("Party has been disabled!");
     }
 
