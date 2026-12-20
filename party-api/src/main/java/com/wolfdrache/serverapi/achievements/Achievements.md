@@ -12,10 +12,10 @@ AchievementService achievementService = ApiService.getAchievementService();
 
 Each achievement tracks one or more `IAchievementType` values.
 
-- `getName()` is the storage key (must be stable).
+- `getName()` is the storage key and should stay stable.
 - `getSyncFunction()` is optional:
   - return `null` for normal incremental progress,
-  - return a function for synced progress (computed from external data).
+  - return a function for synced progress computed from external data.
 
 ```java
 public enum CombatType implements Achievement.IAchievementType {
@@ -46,7 +46,7 @@ AchievementCategory combatCategory = achievementService.registerAchievementCateg
 
 ## 4) Register achievements in that category
 
-`maxProgress` defines required values per type.
+`maxProgress` defines the required value per type.
 
 ```java
 Achievement slayer = new Achievement(
@@ -58,32 +58,40 @@ Achievement slayer = new Achievement(
     250
 );
 
-achievementService.registerAchievement(slayer, combatCategory);
+boolean registered = achievementService.registerAchievement(slayer, combatCategory);
 ```
-the Achievements are stored in order of the registration. The registerAchievement method returns a boolean indicating whether the registration was successful or if the given id already exists.
+
+Achievements are stored in registration order. `registerAchievement(...)` returns `false` if the achievement ID already exists in that category.
 
 ## 5) Update progress when gameplay events happen
+
+Use the overload that matches your player object:
 
 ```java
 achievementService.updateAchievementTypeProgress(player, combatCategory, CombatType.MOB_KILLS, 1);
 ```
 
+```java
+achievementService.updateAchievementTypeProgress(offlinePlayer, combatCategory, CombatType.MOB_KILLS, 1);
+```
+
 ## What the system does automatically
 
-- Checks whether affected achievements are now complete.
+- Checks whether affected achievements are complete.
 - Marks completed achievements for the player.
 - Awards the configured coin reward.
-- Persists progress for the category.
 
-## Useful read APIs
+## Useful APIs
 
 - `getAchievements(category)` - list achievements in a category.
 - `getCategories()` - list all categories.
 - `getAmountDone(player, category)` - completed count for one category.
+- `getAmountDone(offlinePlayer, category)` - completed count for one category.
 - `getAchievementType(category, typeName)` - resolve a type by stored name.
+- `saveAchievementProgress(category)` - persist progress for one category.
 
-## Notes / best practices
+## Notes and best practices
 
 - Keep achievement IDs unique **inside each category**.
-- Reuse stable type instances (for example `enum` constants) to avoid key mismatches.
-- Use synced types (`getSyncFunction()`) for values that should reflect external systems/statistics.
+- Reuse stable type instances (for example enum constants) to avoid key mismatches.
+- Use synced types (`getSyncFunction()`) when progress should reflect external systems or statistics.

@@ -17,4 +17,5 @@ public interface AchievementService {
     int getAmountDone(Player player, AchievementCategory category);
     int getAmountDone(OfflinePlayer player, AchievementCategory category);
     Achievement.IAchievementType getAchievementType(AchievementCategory category, String typeName);
+    void saveAchievementProgress(AchievementCategory category);
 }

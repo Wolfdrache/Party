@@ -64,4 +64,9 @@ public class AchievementServiceImpl implements AchievementService {
     public IAchievementType getAchievementType(AchievementCategory category, String typeName) {
         return category.getAchievementType(typeName);
     }
+
+    @Override
+    public void saveAchievementProgress(AchievementCategory category) {
+        achievementManager.saveAchievementProgress(category);
+    }
 }

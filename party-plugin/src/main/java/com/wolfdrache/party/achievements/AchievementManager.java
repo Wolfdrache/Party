@@ -87,6 +87,9 @@ public class AchievementManager {
                 unlockAchievement(player, achievement, category);
             }
         }
+    }
+
+    public void saveAchievementProgress(AchievementCategory category) {
         fileManager.saveAchievementProgress(category);
     }
 
