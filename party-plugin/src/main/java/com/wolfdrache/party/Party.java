@@ -29,6 +29,11 @@ import org.bukkit.plugin.RegisteredServiceProvider;
 import org.bukkit.plugin.java.JavaPlugin;
 
 public class Party extends JavaPlugin {
+    private static Party instance;
+    public static Party getInstance() {
+        return instance;
+    }
+
     private Economy economy;
     
     private CoinManager coinManager;
@@ -68,6 +73,9 @@ public class Party extends JavaPlugin {
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
+
+        Party.instance = this;
+
         this.fileManager = new FileManager(this);
         this.coinManager = new CoinManager(economy, fileManager);
 
@@ -132,6 +140,7 @@ public class Party extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        this.achievementManager.stopCategoryUpdateTask();
         getLogger().info("Party has been disabled!");
     }
 

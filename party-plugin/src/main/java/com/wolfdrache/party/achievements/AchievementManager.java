@@ -1,11 +1,10 @@
 package com.wolfdrache.party.achievements;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 import com.wolfdrache.helper.Helper;
+import com.wolfdrache.party.Party;
+import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
 
@@ -16,16 +15,31 @@ import com.wolfdrache.serverapi.achievements.AchievementCategory;
 import com.wolfdrache.serverapi.achievements.AchievementProgress;
 import com.wolfdrache.serverapi.achievements.Achievement.IAchievementType;
 import com.wolfdrache.serverapi.achievements.Achievement;
+import org.bukkit.scheduler.BukkitTask;
 
 public class AchievementManager {
     private final FileManager fileManager;
     private final CoinManager coinManager;
     
     private final Map<AchievementCategory, Map<IAchievementType, List<Achievement>>> achievements = new HashMap<>();
+    private final Set<AchievementCategory> categorysToUpdate = new HashSet<>();
+    private final BukkitTask updateTask;
 
     public AchievementManager(FileManager fileManager, CoinManager coinManager) {
         this.fileManager = fileManager;
         this.coinManager = coinManager;
+        this.updateTask = Bukkit.getScheduler().runTaskTimer(Party.getInstance(), () -> {
+            for (AchievementCategory category : categorysToUpdate) {
+                saveAchievementProgress(category);
+            }
+            categorysToUpdate.clear();
+        }, 0L, 1200L); // 1200 ticks = 1 minute
+    }
+
+    public void stopCategoryUpdateTask() {
+        if (updateTask != null) {
+            updateTask.cancel();
+        }
     }
 
     public boolean registerAchievement(AchievementCategory category, Achievement achievement) {
@@ -86,6 +100,7 @@ public class AchievementManager {
             if (completed) {
                 unlockAchievement(player, achievement, category);
             }
+            categorysToUpdate.add(category);
         }
     }
 
